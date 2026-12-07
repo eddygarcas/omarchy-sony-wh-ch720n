@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -15,10 +16,15 @@ Panel {
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
-  readonly property color foreground: bar ? bar.foreground : Color.foreground
+  readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dim: Qt.darker(foreground, 1.55)
-  readonly property color accent: Color.accent
+  readonly property color accent: Commons.Color.accent
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
+  // Panel (unlike BarWidget) doesn't lift these off the bar on its own; the
+  // popup's size below picks between them so it sits well on left/right bars
+  // too, not just top/bottom.
+  readonly property bool vertical: bar ? bar.vertical : false
+  readonly property int barSize: bar ? bar.barSize : Style.bar.sizeHorizontal
 
   property var status: ({
     detected: false,
@@ -388,8 +394,10 @@ Panel {
     bar: root.bar
     owner: root
     open: root.opened
-    contentWidth: Style.space(380)
-    contentHeight: Style.space(560)
+    // A vertical bar eats into screen width on whichever side it sits, so
+    // the popup trades some of that width back for extra height instead.
+    contentWidth: root.vertical ? Style.space(320) : Style.space(380)
+    contentHeight: root.vertical ? Style.space(620) : Style.space(560)
 
     ColumnLayout {
       anchors.fill: parent
@@ -429,7 +437,7 @@ Panel {
               return "Bluetooth connected" + Model.formatBattery(root.status.battery)
             }
             textFormat: Text.PlainText
-            color: root.status.bt_connected ? Color.accent : root.dim
+            color: root.status.bt_connected ? Commons.Color.accent : root.dim
             font.family: root.fontFamily
             font.pixelSize: Style.font.caption
             elide: Text.ElideRight
@@ -525,7 +533,7 @@ Panel {
               Item { Layout.fillWidth: true }
               Text {
                 text: root.status.volume ? Math.round(root.status.volume.percent) + "%" : "--"
-                color: Color.accent
+                color: Commons.Color.accent
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.caption
                 font.bold: true
@@ -727,7 +735,7 @@ Panel {
 
                 Text {
                   text: Math.round((root.status.eq && root.status.eq.bands && root.status.eq.bands[index] !== undefined) ? root.status.eq.bands[index] : 0)
-                  color: Color.accent
+                  color: Commons.Color.accent
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.caption
                   font.bold: true
